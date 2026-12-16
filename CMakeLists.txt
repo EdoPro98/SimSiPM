@@ -21,6 +21,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(WIN32)
+  # M_PI and friends are hidden by strict -std=c++17 on MinGW
+  add_compile_definitions(_USE_MATH_DEFINES)
+endif()
+
 # nlohmann/json — try system install first, then fetch single-header release
 find_package(nlohmann_json 3.2.0 QUIET)
 if(NOT nlohmann_json_FOUND)

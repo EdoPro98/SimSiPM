@@ -346,7 +346,13 @@ TEST_F(TestSiPMProperties, ToStringDoesNotCrash) {
 
 // ── readSettingsJson ──────────────────────────────────────────────────────────
 
+#ifdef _WIN32
+// /tmp does not exist on Windows
+static const std::string kTmpJson =
+  (std::filesystem::temp_directory_path() / "sipm_props_json_test.json").string();
+#else
 static const std::string kTmpJson = "/tmp/sipm_props_json_test.json";
+#endif
 
 struct TestSiPMPropertiesJson : public ::testing::Test {
   void TearDown() override { std::filesystem::remove(kTmpJson); }

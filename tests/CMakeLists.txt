@@ -25,6 +25,16 @@ target_link_libraries(TestSiPMRandom GTest::gtest_main sipm)
 target_link_libraries(TestSiPMProperties GTest::gtest_main sipm)
 target_link_libraries(TestSiPMSensor GTest::gtest_main sipm)
 
+if(WIN32)
+  # Windows has no rpath: the DLL must sit next to each test executable, and
+  # this must be added before gtest_discover_tests (which runs the exe at build time).
+  foreach(t TestSiPMRng TestSiPMRandom TestSiPMProperties TestSiPMSensor)
+    add_custom_command(TARGET ${t} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:sipm> $<TARGET_FILE_DIR:${t}>
+      VERBATIM)
+  endforeach()
+endif()
+
 include(GoogleTest)
 include_directories(../include)
 gtest_discover_tests(TestSiPMRng)
