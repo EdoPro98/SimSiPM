@@ -100,21 +100,59 @@ $$g(t) \propto (1-f)\,e^{-t/\tau_f} + f\,e^{-t/\tau_s} - e^{-t/\tau_r}$$
 <p align="center"><img src="images/pulse_shape.png" width=640></p>
 
 ## Installation
-SimSiPM is fully functional without any external dependencies other than a C++17 compiler and CMake.
+SimSiPM is fully functional without any external dependencies other than a C++17 compiler and CMake. There are three ways to install it:
+
+| Method | You get | Platforms |
+|---|---|---|
+| [Build from source with CMake](#build-from-source-with-cmake) | the C++ library, optionally the Python module | Linux, macOS, Windows (MinGW-w64) |
+| [`pip install SiPM`](#python-from-pypi) | the Python module | precompiled wheels for Linux x86-64 and macOS Intel, any other platform builds from source |
+| [`pip install .` or `setup.py`](#python-from-source-with-pip-or-setuppy) | the Python module | Linux, macOS, Windows (MSYS2) |
+
 #### Optional dependencies
 - Pybind11: to generate Python bindings
 - Google Benchmark: to run the benchmarks
 - GTest / Pytest: to run the tests
 - Doxygen (and Graphviz): to generate the documentation
 
-### C++
-SimSiPM can be installed using the standard CMake workflow:
+If they are not installed, CMake downloads `nlohmann/json` (always needed) and GoogleTest (only for the tests) from GitHub the first time, so it needs an internet connection.
+
+### Requirements
+You need a C++17 compiler (g++ or clang++), CMake 3.12 or newer and git.
+
+**Linux**
 ```sh
-# In SimSiPM directory
-cmake -B build -S .
+sudo apt install build-essential cmake git      # Debian, Ubuntu
+sudo dnf install gcc-c++ cmake git              # Fedora
+sudo pacman -S base-devel cmake git             # Arch
+sudo apt install python3-dev python3-pip        # only for the Python module (Debian, Ubuntu)
+```
+
+**macOS**
+```sh
+xcode-select --install      # Apple clang and git
+brew install cmake          # Homebrew, https://brew.sh
+```
+
+**Windows**: use MinGW-w64 through [MSYS2](https://www.msys2.org) (no Visual Studio needed). The code relies on GCC / Clang features, so the Visual Studio compiler (MSVC) is not supported. After installing MSYS2, open the "MSYS2 UCRT64" terminal and run:
+```sh
+pacman -S git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+# optional: tests and benchmarks, Python module
+pacman -S mingw-w64-ucrt-x86_64-gtest mingw-w64-ucrt-x86_64-benchmark
+pacman -S mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-pybind11
+```
+All the Windows commands below are meant for this terminal. To use PowerShell or `cmd` instead, put `C:\msys64\ucrt64\bin` at the beginning of `PATH`. Always pass `-G Ninja` to CMake, otherwise it looks for Visual Studio.
+
+Programs built with MinGW need the runtime DLLs of `C:\msys64\ucrt64\bin` (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`): they run from the UCRT64 terminal or with that folder in `PATH`; to run them by double click copy these files next to the executable. `libsipm.dll` is copied next to the tests, the benchmarks and the GUI by the build.
+
+### Build from source with CMake
+```sh
+git clone https://github.com/EdoPro98/SimSiPM.git
+cd SimSiPM
+cmake -B build -S .              # Windows: cmake -G Ninja -B build -S .
 cmake --build build -j
 cmake --install build            # installation directory: -DCMAKE_INSTALL_PREFIX=<dir>
 ```
+The default installation directory (`/usr/local` on Linux and macOS, `C:/Program Files (x86)/SimSiPM` on Windows) usually needs `sudo` or an administrator terminal: choose one you own with `-DCMAKE_INSTALL_PREFIX=$HOME/sipm` (Windows: `-DCMAKE_INSTALL_PREFIX=C:/sipm`) in the first command. The installation contains the headers (`include/sipm`), the library (`lib/libsipm.so`, `libsipm.dylib`, or on Windows `bin/libsipm.dll` plus the import library `lib/libsipm.dll.a`) and the CMake package.
 
 | CMake option | Default | Effect |
 |---|---|---|
@@ -134,14 +172,35 @@ To use the installed library from another CMake project:
 find_package(sipm REQUIRED)
 target_link_libraries(myapp PRIVATE sipm::sipm)
 ```
-and in the code `#include <SiPM.h>`.
+and in the code `#include <SiPM.h>`. If the library was installed in a custom directory configure your project with `-DCMAKE_PREFIX_PATH=<dir>`; on Windows also add `<dir>/bin` to `PATH` to run it.
 
-### Python
-The easiest way to use SimSiPM from Python is the precompiled wheel:
+To run the tests configure with `-DSIPM_ENABLE_TEST=ON` and run `ctest --test-dir build`. To build the Python module with CMake add `-DSIPM_BUILD_PYTHON=ON` and build the `SiPM` target (`cmake --build build --target SiPM`): the module (`SiPM.cpython-*.so` or `.pyd`) is created in `build`, use it with `PYTHONPATH=build`.
+
+### Python from PyPI
 ```sh
 pip install SiPM
 ```
-It can also be built from the sources with `pip install .` or by adding `-DSIPM_BUILD_PYTHON=ON` to the CMake workflow above. Each class is available in the `SiPM` module:
+Precompiled wheels are published for Linux x86-64 (glibc and musl) and macOS Intel, for Python 3.6 to 3.13. On any other platform (Windows, Apple Silicon, Linux ARM) `pip` downloads the source distribution and compiles it, which needs the compiler of the [requirements](#requirements) and follows the instructions of the next section. The wheels are built with AVX2, so they need a CPU with AVX2 (any x86-64 CPU since 2013).
+
+### Python from source with pip or setup.py
+```sh
+git clone https://github.com/EdoPro98/SimSiPM.git
+cd SimSiPM
+python -m venv .venv                 # optional but recommended
+source .venv/bin/activate            # Windows (MSYS2 UCRT64 terminal): the same; PowerShell: .venv\Scripts\Activate.ps1
+pip install .
+```
+`pip install .` compiles the module and installs it in the active environment. `pip` downloads the build tools (`setuptools` and `pybind11`, listed in `pyproject.toml`) by itself. To compile the module in the source directory without installing it, for development, use `setup.py` directly (here `pybind11` must be installed beforehand with `pip install pybind11`, because `setup.py` imports it):
+```sh
+pip install pybind11
+python setup.py build_ext --inplace      # creates SiPM.cpython-*.so (SiPM.*.pyd on Windows) next to setup.py
+```
+Calling `setup.py install` is deprecated by setuptools: use `pip install .`.
+
+- `setup.py` compiles with `-O3 -ffast-math -mavx2 -mfma`, so it targets x86-64 CPUs with AVX2. On ARM (Apple Silicon, Linux aarch64) build the module with CMake and `-DSIPM_BUILD_PYTHON=ON` (see above).
+- **Windows**: use the Python of MSYS2 (`mingw-w64-ucrt-x86_64-python`, from the UCRT64 terminal). The Python from python.org is built with Visual Studio and cannot load a module compiled with MinGW. `pip` of MSYS2 refuses to install in the system Python, hence the virtual environment above.
+
+Check the installation with:
 ```python
 import SiPM
 print(SiPM.__version__)
