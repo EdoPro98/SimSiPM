@@ -1,350 +1,350 @@
 {
- "cpu": "Intel(R) Core(TM) i5-14400F",
- "cpu_short": "Intel Core i5-14400F",
+ "cpu": "AMD Ryzen 7 7700X 8-Core Processor",
+ "cpu_short": "AMD Ryzen 7 7700X 8-Core",
  "threads": 16,
- "os": "Linux (WSL2)",
- "compiler": "gcc 16.1.1",
+ "os": "Windows 11",
+ "compiler": "gcc 16.2.0",
  "flags": "-O3 -ffast-math -march=native",
  "repetitions": 25,
- "date": "2026-10-22",
- "commit": "13a873a",
+ "date": "2026-12-16",
+ "commit": "5e0c355",
  "unit": "ns per event; median, mean and standard deviation of the repetitions; pe = mean number of hit cells per event",
  "results": {
-  "PdeBench/Photons1000/NoPde/HitsOnly": {
-   "ns": 21524.3,
-   "mean": 21733.9,
-   "std": 834.2,
-   "cv": 0.0384,
-   "pe": 1087.056
-  },
-  "PdeBench/Photons25/FlatPde/Full": {
-   "ns": 1352.5,
-   "mean": 1357.1,
-   "std": 26.1,
-   "cv": 0.0192,
-   "pe": 11.522
-  },
-  "PdeBench/Photons25/NoPde/Full": {
-   "ns": 1300.0,
-   "mean": 1307.4,
-   "std": 23.2,
-   "cv": 0.0177,
-   "pe": 27.283
-  },
-  "Scan/Full/16": {
-   "ns": 1120.0,
-   "mean": 1122.9,
-   "std": 32.9,
-   "cv": 0.0293,
-   "pe": 17.5
-  },
-  "Scan/Full/4096": {
-   "ns": 135575.8,
-   "mean": 135942.2,
-   "std": 2968.2,
-   "cv": 0.0218,
-   "pe": 4452.34
-  },
-  "PdeBench/Photons1000/SpectralPde/Full": {
-   "ns": 27522.3,
-   "mean": 27545.9,
-   "std": 300.3,
-   "cv": 0.0109,
-   "pe": 454.375
-  },
-  "Scan/HitsOnly/16384": {
-   "ns": 514506.3,
-   "mean": 518228.5,
-   "std": 18181.5,
-   "cv": 0.0351,
-   "pe": 17808.503
-  },
-  "Scan/Full/32": {
-   "ns": 1410.5,
-   "mean": 1410.6,
-   "std": 23.2,
-   "cv": 0.0165,
-   "pe": 34.891
-  },
-  "Scan/HitsOnly/16": {
-   "ns": 305.4,
-   "mean": 306.3,
-   "std": 4.9,
-   "cv": 0.0162,
-   "pe": 17.5
-  },
-  "Scan/Full/2": {
-   "ns": 705.8,
-   "mean": 707.4,
-   "std": 13.3,
-   "cv": 0.0189,
-   "pe": 2.282
-  },
-  "Scan/HitsOnly/4": {
-   "ns": 171.6,
-   "mean": 172.5,
-   "std": 3.0,
-   "cv": 0.0176,
-   "pe": 4.457
-  },
-  "Scan/Full/16384": {
-   "ns": 597526.8,
-   "mean": 602004.1,
-   "std": 17716.5,
-   "cv": 0.0294,
-   "pe": 17808.565
-  },
-  "PdeBench/Photons25/NoPde/HitsOnly": {
-   "ns": 438.7,
-   "mean": 442.2,
-   "std": 8.0,
-   "cv": 0.0182,
-   "pe": 27.282
-  },
-  "Scan/HitsOnly/1024": {
-   "ns": 22272.8,
-   "mean": 22399.5,
-   "std": 632.7,
-   "cv": 0.0282,
-   "pe": 1113.164
-  },
-  "Scan/HitsOnly/32": {
-   "ns": 513.4,
-   "mean": 516.6,
-   "std": 13.3,
-   "cv": 0.0257,
-   "pe": 34.891
-  },
-  "Scan/Full/128": {
-   "ns": 3167.0,
-   "mean": 3188.9,
-   "std": 77.6,
-   "cv": 0.0243,
-   "pe": 139.241
-  },
-  "Scan/HitsOnly/2048": {
-   "ns": 53052.9,
-   "mean": 53225.8,
-   "std": 1086.6,
-   "cv": 0.0204,
-   "pe": 2226.22
-  },
-  "Scan/Full/2048": {
-   "ns": 64636.9,
-   "mean": 64550.7,
-   "std": 1150.5,
-   "cv": 0.0178,
-   "pe": 2226.236
-  },
-  "Events/Empty/HitsOnly": {
-   "ns": 53.6,
-   "mean": 53.9,
-   "std": 0.8,
-   "cv": 0.0149,
-   "pe": 0.109
+  "Scan/HitsOnly/512": {
+   "ns": 7474.1,
+   "mean": 7494.4,
+   "std": 72.0,
+   "cv": 0.0096,
+   "pe": 556.635
   },
   "Scan/Full/1024": {
-   "ns": 27861.1,
-   "mean": 28027.2,
-   "std": 610.2,
-   "cv": 0.0218,
-   "pe": 1113.157
-  },
-  "Scan/HitsOnly/8": {
-   "ns": 321.9,
-   "mean": 324.9,
-   "std": 8.7,
-   "cv": 0.0268,
-   "pe": 8.804
-  },
-  "Scan/Full/8192": {
-   "ns": 281637.9,
-   "mean": 281803.3,
-   "std": 4174.0,
-   "cv": 0.0148,
-   "pe": 8904.604
-  },
-  "PdeBench/Photons1000/FlatPde/HitsOnly": {
-   "ns": 12886.7,
-   "mean": 12905.7,
-   "std": 136.6,
-   "cv": 0.0106,
-   "pe": 456.674
-  },
-  "Events/Photons1000/Full": {
-   "ns": 27198.1,
-   "mean": 27394.5,
-   "std": 786.3,
-   "cv": 0.0287,
-   "pe": 1087.023
-  },
-  "Scan/HitsOnly/2": {
-   "ns": 112.9,
-   "mean": 113.4,
-   "std": 1.5,
-   "cv": 0.0129,
-   "pe": 2.283
-  },
-  "Scan/HitsOnly/512": {
-   "ns": 8785.3,
-   "mean": 8814.6,
-   "std": 114.7,
-   "cv": 0.013,
-   "pe": 556.613
-  },
-  "Events/Photons25/HitsOnly": {
-   "ns": 439.3,
-   "mean": 442.8,
-   "std": 8.9,
-   "cv": 0.02,
-   "pe": 27.282
-  },
-  "Scan/HitsOnly/4096": {
-   "ns": 113243.3,
-   "mean": 113389.4,
-   "std": 1638.4,
-   "cv": 0.0144,
-   "pe": 4452.222
-  },
-  "Scan/Full/64": {
-   "ns": 1992.4,
-   "mean": 2011.0,
-   "std": 73.0,
-   "cv": 0.0363,
-   "pe": 69.673
-  },
-  "Scan/HitsOnly/256": {
-   "ns": 3860.3,
-   "mean": 3885.1,
-   "std": 156.5,
-   "cv": 0.0403,
-   "pe": 278.369
-  },
-  "Scan/Full/512": {
-   "ns": 12083.3,
-   "mean": 12105.5,
-   "std": 142.3,
-   "cv": 0.0118,
-   "pe": 556.639
-  },
-  "PdeBench/Photons25/FlatPde/HitsOnly": {
-   "ns": 550.1,
-   "mean": 553.6,
-   "std": 11.7,
-   "cv": 0.0212,
-   "pe": 11.521
-  },
-  "PdeBench/Photons1000/FlatPde/Full": {
-   "ns": 15702.1,
-   "mean": 15837.6,
-   "std": 541.9,
-   "cv": 0.0342,
-   "pe": 456.614
-  },
-  "Scan/HitsOnly/8192": {
-   "ns": 238959.9,
-   "mean": 239975.0,
-   "std": 6855.0,
-   "cv": 0.0286,
-   "pe": 8904.393
-  },
-  "Events/Photons25/Full": {
-   "ns": 1299.0,
-   "mean": 1307.1,
-   "std": 41.4,
-   "cv": 0.0316,
-   "pe": 27.283
-  },
-  "PdeBench/Photons1000/SpectralPde/HitsOnly": {
-   "ns": 24697.4,
-   "mean": 24781.7,
-   "std": 356.4,
-   "cv": 0.0144,
-   "pe": 454.312
-  },
-  "PdeBench/Photons25/SpectralPde/Full": {
-   "ns": 1646.6,
-   "mean": 1671.6,
-   "std": 76.4,
-   "cv": 0.0457,
-   "pe": 11.449
-  },
-  "Events/Empty/Full": {
-   "ns": 537.6,
-   "mean": 541.0,
-   "std": 15.7,
-   "cv": 0.0291,
-   "pe": 0.109
+   "ns": 25362.1,
+   "mean": 25466.7,
+   "std": 487.3,
+   "cv": 0.0191,
+   "pe": 1113.163
   },
   "Scan/HitsOnly/1": {
-   "ns": 86.5,
-   "mean": 86.9,
-   "std": 1.2,
-   "cv": 0.0134,
+   "ns": 79.3,
+   "mean": 79.7,
+   "std": 1.6,
+   "cv": 0.0196,
    "pe": 1.196
   },
-  "Scan/Full/4": {
-   "ns": 858.3,
-   "mean": 861.5,
-   "std": 13.3,
-   "cv": 0.0154,
-   "pe": 4.457
+  "Scan/Full/16384": {
+   "ns": 542317.1,
+   "mean": 543671.0,
+   "std": 8402.7,
+   "cv": 0.0155,
+   "pe": 17808.5
   },
-  "Scan/HitsOnly/128": {
-   "ns": 1782.2,
-   "mean": 1803.9,
-   "std": 50.5,
-   "cv": 0.028,
-   "pe": 139.241
+  "PdeBench/Photons1000/NoPde/HitsOnly": {
+   "ns": 17448.4,
+   "mean": 17475.3,
+   "std": 74.0,
+   "cv": 0.0042,
+   "pe": 1087.057
   },
-  "Scan/Full/1": {
-   "ns": 643.9,
-   "mean": 644.9,
-   "std": 8.3,
-   "cv": 0.0129,
-   "pe": 1.196
+  "Scan/Full/64": {
+   "ns": 1862.3,
+   "mean": 1911.9,
+   "std": 141.6,
+   "cv": 0.074,
+   "pe": 69.671
   },
-  "PdeBench/Photons1000/NoPde/Full": {
-   "ns": 27163.4,
-   "mean": 27366.6,
-   "std": 793.6,
-   "cv": 0.029,
-   "pe": 1087.068
+  "Scan/Full/512": {
+   "ns": 11423.8,
+   "mean": 11473.9,
+   "std": 182.6,
+   "cv": 0.0159,
+   "pe": 556.623
   },
-  "Scan/Full/8": {
-   "ns": 1102.9,
-   "mean": 1109.7,
-   "std": 27.2,
-   "cv": 0.0245,
-   "pe": 8.804
+  "Events/Photons25/HitsOnly": {
+   "ns": 440.6,
+   "mean": 449.5,
+   "std": 37.0,
+   "cv": 0.0822,
+   "pe": 27.283
   },
   "PdeBench/Photons25/SpectralPde/HitsOnly": {
-   "ns": 847.5,
-   "mean": 851.8,
-   "std": 10.7,
-   "cv": 0.0125,
-   "pe": 11.447
+   "ns": 771.0,
+   "mean": 771.5,
+   "std": 5.7,
+   "cv": 0.0074,
+   "pe": 11.466
+  },
+  "Scan/Full/1": {
+   "ns": 451.8,
+   "mean": 458.5,
+   "std": 23.7,
+   "cv": 0.0518,
+   "pe": 1.196
+  },
+  "Scan/HitsOnly/8": {
+   "ns": 279.2,
+   "mean": 279.9,
+   "std": 4.6,
+   "cv": 0.0166,
+   "pe": 8.804
+  },
+  "Scan/HitsOnly/2": {
+   "ns": 103.0,
+   "mean": 103.3,
+   "std": 2.1,
+   "cv": 0.0205,
+   "pe": 2.283
+  },
+  "PdeBench/Photons25/FlatPde/Full": {
+   "ns": 1102.3,
+   "mean": 1114.6,
+   "std": 63.6,
+   "cv": 0.057,
+   "pe": 11.521
+  },
+  "Scan/HitsOnly/4": {
+   "ns": 151.4,
+   "mean": 151.8,
+   "std": 1.7,
+   "cv": 0.0114,
+   "pe": 4.457
+  },
+  "PdeBench/Photons1000/FlatPde/HitsOnly": {
+   "ns": 11110.4,
+   "mean": 11105.1,
+   "std": 42.1,
+   "cv": 0.0038,
+   "pe": 456.585
+  },
+  "Scan/Full/4096": {
+   "ns": 117451.6,
+   "mean": 117678.3,
+   "std": 826.3,
+   "cv": 0.007,
+   "pe": 4452.112
   },
   "Scan/Full/256": {
-   "ns": 5854.6,
-   "mean": 5903.4,
-   "std": 161.3,
-   "cv": 0.0273,
-   "pe": 278.368
+   "ns": 5596.6,
+   "mean": 5610.8,
+   "std": 63.6,
+   "cv": 0.0113,
+   "pe": 278.378
   },
-  "Events/Photons1000/HitsOnly": {
-   "ns": 21484.0,
-   "mean": 21508.1,
-   "std": 391.8,
-   "cv": 0.0182,
-   "pe": 1087.062
+  "Scan/Full/128": {
+   "ns": 3047.7,
+   "mean": 3121.0,
+   "std": 237.3,
+   "cv": 0.076,
+   "pe": 139.237
+  },
+  "Events/Photons1000/Full": {
+   "ns": 24654.9,
+   "mean": 24763.8,
+   "std": 414.2,
+   "cv": 0.0167,
+   "pe": 1087.06
+  },
+  "Scan/Full/2": {
+   "ns": 511.3,
+   "mean": 518.7,
+   "std": 29.1,
+   "cv": 0.0561,
+   "pe": 2.283
+  },
+  "PdeBench/Photons1000/NoPde/Full": {
+   "ns": 24602.6,
+   "mean": 24745.2,
+   "std": 388.8,
+   "cv": 0.0157,
+   "pe": 1087.044
+  },
+  "PdeBench/Photons1000/SpectralPde/HitsOnly": {
+   "ns": 21922.9,
+   "mean": 21861.1,
+   "std": 504.1,
+   "cv": 0.0231,
+   "pe": 454.41
+  },
+  "Events/Empty/Full": {
+   "ns": 332.9,
+   "mean": 333.2,
+   "std": 2.5,
+   "cv": 0.0076,
+   "pe": 0.109
+  },
+  "Scan/HitsOnly/128": {
+   "ns": 1663.6,
+   "mean": 1665.9,
+   "std": 18.9,
+   "cv": 0.0113,
+   "pe": 139.236
+  },
+  "Scan/Full/4": {
+   "ns": 638.6,
+   "mean": 639.6,
+   "std": 9.7,
+   "cv": 0.0152,
+   "pe": 4.457
+  },
+  "PdeBench/Photons25/NoPde/Full": {
+   "ns": 1123.5,
+   "mean": 1124.5,
+   "std": 9.1,
+   "cv": 0.0081,
+   "pe": 27.282
+  },
+  "Events/Empty/HitsOnly": {
+   "ns": 47.6,
+   "mean": 47.6,
+   "std": 0.2,
+   "cv": 0.0048,
+   "pe": 0.109
+  },
+  "Scan/Full/8": {
+   "ns": 844.6,
+   "mean": 851.6,
+   "std": 30.3,
+   "cv": 0.0356,
+   "pe": 8.805
+  },
+  "Scan/HitsOnly/32": {
+   "ns": 529.6,
+   "mean": 533.0,
+   "std": 11.6,
+   "cv": 0.0217,
+   "pe": 34.891
+  },
+  "Scan/HitsOnly/1024": {
+   "ns": 18047.4,
+   "mean": 18117.5,
+   "std": 376.6,
+   "cv": 0.0208,
+   "pe": 1113.123
+  },
+  "Scan/Full/2048": {
+   "ns": 56194.2,
+   "mean": 57098.1,
+   "std": 2453.2,
+   "cv": 0.043,
+   "pe": 2226.172
+  },
+  "PdeBench/Photons25/SpectralPde/Full": {
+   "ns": 1372.2,
+   "mean": 1372.7,
+   "std": 8.3,
+   "cv": 0.0061,
+   "pe": 11.464
+  },
+  "Scan/Full/32": {
+   "ns": 1260.1,
+   "mean": 1258.6,
+   "std": 8.4,
+   "cv": 0.0067,
+   "pe": 34.892
+  },
+  "PdeBench/Photons25/NoPde/HitsOnly": {
+   "ns": 441.1,
+   "mean": 444.6,
+   "std": 13.0,
+   "cv": 0.0293,
+   "pe": 27.283
+  },
+  "Scan/HitsOnly/16": {
+   "ns": 334.9,
+   "mean": 339.9,
+   "std": 15.4,
+   "cv": 0.0454,
+   "pe": 17.5
+  },
+  "Scan/HitsOnly/256": {
+   "ns": 3371.2,
+   "mean": 3414.3,
+   "std": 103.9,
+   "cv": 0.0304,
+   "pe": 278.371
   },
   "Scan/HitsOnly/64": {
-   "ns": 925.8,
-   "mean": 927.0,
-   "std": 14.4,
-   "cv": 0.0155,
+   "ns": 900.7,
+   "mean": 925.4,
+   "std": 98.8,
+   "cv": 0.1068,
    "pe": 69.674
+  },
+  "PdeBench/Photons1000/FlatPde/Full": {
+   "ns": 14516.8,
+   "mean": 14526.7,
+   "std": 239.7,
+   "cv": 0.0165,
+   "pe": 456.696
+  },
+  "PdeBench/Photons1000/SpectralPde/Full": {
+   "ns": 25164.6,
+   "mean": 25212.6,
+   "std": 314.8,
+   "cv": 0.0125,
+   "pe": 454.476
+  },
+  "Scan/HitsOnly/4096": {
+   "ns": 90269.6,
+   "mean": 90291.9,
+   "std": 1007.1,
+   "cv": 0.0112,
+   "pe": 4452.389
+  },
+  "Events/Photons25/Full": {
+   "ns": 1123.5,
+   "mean": 1124.2,
+   "std": 9.7,
+   "cv": 0.0086,
+   "pe": 27.284
+  },
+  "Scan/HitsOnly/16384": {
+   "ns": 433447.5,
+   "mean": 433863.5,
+   "std": 4116.3,
+   "cv": 0.0095,
+   "pe": 17808.567
+  },
+  "Scan/HitsOnly/2048": {
+   "ns": 42132.9,
+   "mean": 42369.4,
+   "std": 1114.2,
+   "cv": 0.0263,
+   "pe": 2226.149
+  },
+  "PdeBench/Photons25/FlatPde/HitsOnly": {
+   "ns": 497.7,
+   "mean": 498.9,
+   "std": 5.1,
+   "cv": 0.0103,
+   "pe": 11.522
+  },
+  "Scan/HitsOnly/8192": {
+   "ns": 193520.2,
+   "mean": 194154.8,
+   "std": 3467.7,
+   "cv": 0.0179,
+   "pe": 8904.426
+  },
+  "Events/Photons1000/HitsOnly": {
+   "ns": 17484.4,
+   "mean": 17601.9,
+   "std": 537.8,
+   "cv": 0.0306,
+   "pe": 1087.062
+  },
+  "Scan/Full/16": {
+   "ns": 954.4,
+   "mean": 956.3,
+   "std": 9.2,
+   "cv": 0.0096,
+   "pe": 17.501
+  },
+  "Scan/Full/8192": {
+   "ns": 247903.5,
+   "mean": 248681.2,
+   "std": 3260.1,
+   "cv": 0.0131,
+   "pe": 8904.549
   }
  }
 }

@@ -61,7 +61,7 @@ SimSiPM does not have any external runtime dependency, which makes it the perfec
   - Waveform and feature extraction: integral, peak, time of arrival, time over threshold, time of peak
   - **Hit-only mode**: skip the waveform when you only need the hits, the signal is generated on demand
 - **High performance**
-  - <!-- AUTO:typical -->A typical 25-photon event takes about 2 µs, a 1000-photon event about 30 µs<!-- /AUTO:typical --> ([benchmarks](#performance))
+  - <!-- AUTO:typical -->A typical 25-photon event takes about 2 µs, a 1000-photon event about 25 µs<!-- /AUTO:typical --> ([benchmarks](#performance))
   - Vectorized random number generation (AVX2 / AVX-512) and signal generation, low memory footprint
 - **Reliable**
   - Unit tests in C++ (GoogleTest) and Python (pytest) and complete [Doxygen](#examples-tests-and-documentation) documentation
@@ -546,37 +546,37 @@ SimSiPM is designed to simulate millions of events. The numbers below are the **
 ### Time versus number of photons
 <p align="center"><img src="images/benchmarks.png" width=640></p>
 
-The plot shows the time of one event for 1 to 16384 photons (powers of two, mean and standard deviation of 25 repetitions), and below it the time per hit cell ("p.e.": photoelectrons plus the crosstalk, afterpulse and dark-count hits they generate, about 1.09 per photon here). Up to a few hundred photoelectrons the time is linear in the number of hit cells, $T = a + c\,n_{pe}$ (red line, fitted on 16 to 256 photons, the points deviate from it by at most 2 %):
+The plot shows the time of one event for 1 to 16384 photons (powers of two, mean and standard deviation of 25 repetitions), and below it the time per hit cell ("p.e.": photoelectrons plus the crosstalk, afterpulse and dark-count hits they generate, about 1.09 per photon here). Up to a few hundred photoelectrons the time is linear in the number of hit cells, $T = a + c\,n_{pe}$ (red line, fitted on 16 to 256 photons, the points deviate from it by at most 1 %):
 
 | | `runEvent()` | `runEvent(false)` |
 |---|---|---|
-| Time per hit cell $c$ | 20.7 ns | 15.4 ns |
-| Fixed cost per event $a$ | 1.54 µs | 0.08 µs |
+| Time per hit cell $c$ | 18.3 ns | 14.2 ns |
+| Fixed cost per event $a$ | 1.40 µs | 0.11 µs |
 
-The fixed cost is the electronic noise of the waveform, which is not generated when the signal is skipped. Above a few hundred photoelectrons the cost per hit cell grows slowly (the dashed extrapolation of the fit falls below the points): at 1000 photons it is 29 ns with the signal and 23 ns without, and at 16384 photons 37 ns and 32 ns. The pulses of the hits are summed with a recursive convolution, whose cost grows very slowly with the number of hits.
+The fixed cost is the electronic noise of the waveform, which is not generated when the signal is skipped. Above a few hundred photoelectrons the cost per hit cell grows slowly (the dashed extrapolation of the fit falls below the points): at 1000 photons it is 24 ns with the signal and 19 ns without, and at 16384 photons 32 ns and 28 ns. The pulses of the hits are summed with a recursive convolution, whose cost grows very slowly with the number of hits.
 
 ### Typical events
 | Event | `runEvent()` | `runEvent(false)` | `runEvent()`, native | `runEvent(false)`, native |
 |---|---|---|---|---|
-| Empty event | 1.16 µs | 0.06 µs (21.1× faster) | 0.54 µs | 0.05 µs |
-| 25 photons | 2.10 µs | 0.50 µs (4.3× faster) | 1.30 µs | 0.44 µs |
-| 1000 photons | 31.2 µs | 24.3 µs (1.3× faster) | 27.2 µs | 21.5 µs |
+| Empty event | 1.02 µs | 0.05 µs (20.3× faster) | 0.33 µs | 0.05 µs |
+| 25 photons | 1.89 µs | 0.50 µs (3.8× faster) | 1.12 µs | 0.44 µs |
+| 1000 photons | 26.0 µs | 20.4 µs (1.3× faster) | 24.7 µs | 17.5 µs |
 
-Median of 25 repetitions, Intel Core i5-14400F, Linux (WSL2), gcc 16.1.1, `-O3 -ffast-math`; the last two columns use `-march=native` instead. With the native flags a complete empty event takes 0.46× the time of the default build, a 25-photon event 0.62× and a 1000-photon event 0.87×. The relative spread of the repetitions is below 5 %. Skipping the signal makes an empty event 21 times faster and a 25-photon event 4.3 times faster.
+Median of 25 repetitions, AMD Ryzen 7 7700X 8-Core, Windows 11, gcc 16.2.0, `-O3 -ffast-math`; the last two columns use `-march=native` instead. With the native flags a complete empty event takes 0.33× the time of the default build, a 25-photon event 0.60× and a 1000-photon event 0.95×. The relative spread of the repetitions is below 9 %. Skipping the signal makes an empty event 20 times faster and a 25-photon event 3.8 times faster.
 
 ### Impact of the PDE
-A PDE removes the photons that are not detected, so they do not produce hits, crosstalk, afterpulses and pulses, and the event is faster. This is partly an illusion: there are simply fewer hits to process. The fair comparison is the time per hit cell (lower row of the figure and the table). It goes **up** with a PDE: every input photon pays for the selection (a random number, plus an interpolation in the table of the spectrum for the spectral PDE) while only the detected ones become hits. With 1000 photons and the signal the cost per hit cell is 28 ns without PDE, 40 ns with the flat PDE and 53 ns with the spectral one. Taking the hits at the cost per hit cell of the no-PDE case, the selection itself costs about 4 ns per input photon with the flat PDE and 11 ns with the spectral PDE (an estimate from the 1000-photon hits-only events). For 25 photons the fixed costs of the event dominate: the time changes by +0.04 µs with the flat PDE and +0.20 µs with the spectral one. The table compares the same input photons (wavelengths between 400 and 600 nm); the spectral PDE averages 42 % on this range, like the flat one.
+A PDE removes the photons that are not detected, so they do not produce hits, crosstalk, afterpulses and pulses, and the event is faster. This is partly an illusion: there are simply fewer hits to process. The fair comparison is the time per hit cell (lower row of the figure and the table). It goes **up** with a PDE: every input photon pays for the selection (a random number, plus an interpolation in the table of the spectrum for the spectral PDE) while only the detected ones become hits. With 1000 photons and the signal the cost per hit cell is 24 ns without PDE, 33 ns with the flat PDE and 46 ns with the spectral one. Taking the hits at the cost per hit cell of the no-PDE case, the selection itself costs about 4 ns per input photon with the flat PDE and 9 ns with the spectral PDE (an estimate from the 1000-photon hits-only events). For 25 photons the fixed costs of the event dominate: the time changes by -0.02 µs with the flat PDE and +0.12 µs with the spectral one. The table compares the same input photons (wavelengths between 400 and 600 nm); the spectral PDE averages 42 % on this range, like the flat one.
 
 <p align="center"><img src="images/pde_impact.png" width=760></p>
 
 | Photons | PDE | Hit cells (measured) | `runEvent()` | per hit cell | `runEvent(false)` | per hit cell |
 |---|---|---|---|---|---|---|
-| 25 | none | 27 | 2.10 µs | 77 ns | 0.50 µs | 18 ns |
-| 25 | flat, 42 % | 12 | 2.14 µs | 186 ns | 0.59 µs | 51 ns |
-| 25 | spectral, 42 % on average | 11 | 2.30 µs | 200 ns | 0.75 µs | 65 ns |
-| 1000 | none | 1087 | 30.9 µs | 28 ns | 24.5 µs | 23 ns |
-| 1000 | flat, 42 % | 457 | 18.2 µs | 40 ns | 14.5 µs | 32 ns |
-| 1000 | spectral, 42 % on average | 454 | 24.1 µs | 53 ns | 20.8 µs | 46 ns |
+| 25 | none | 27 | 1.90 µs | 69 ns | 0.50 µs | 18 ns |
+| 25 | flat, 42 % | 12 | 1.88 µs | 163 ns | 0.53 µs | 46 ns |
+| 25 | spectral, 42 % on average | 11 | 2.02 µs | 176 ns | 0.67 µs | 59 ns |
+| 1000 | none | 1087 | 26.0 µs | 24 ns | 20.4 µs | 19 ns |
+| 1000 | flat, 42 % | 457 | 15.2 µs | 33 ns | 12.1 µs | 27 ns |
+| 1000 | spectral, 42 % on average | 455 | 20.8 µs | 46 ns | 17.7 µs | 39 ns |
 
 The total time of a large event is still lower with a PDE because the detected hits are what costs most. Even so, the fastest option for the whole simulation is to apply the PDE before the photons are generated and tracked (`kNoPde` with only the detected photons): the rejected photons then cost nothing, not even the selection, and the tracking time is saved too.
 
