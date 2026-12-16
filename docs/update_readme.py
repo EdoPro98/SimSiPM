@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 DATA = DOCS / "data"
 SCAN = [1 << i for i in range(15)]  # photons of the scan benchmark
+EXE = ".exe" if os.name == "nt" else ""  # suffix of the executables
 
 
 def say(msg):
@@ -60,6 +61,10 @@ def cpu_name():
                 return m.group(1).strip()
         elif system == "Darwin":
             return subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip()
+        elif system == "Windows":
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                return winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
     except OSError:
         pass
     return platform.processor() or platform.machine()
@@ -94,8 +99,9 @@ def compiler_name(build):
         first = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
     except (OSError, IndexError):
         return Path(exe).name
-    m = re.search(r"(Apple clang|clang|GCC|gcc|g\+\+)[^\d]*(\d+\.\d+(?:\.\d+)?)", first)
-    return f"{m.group(1).replace('g++', 'gcc').replace('GCC', 'gcc')} {m.group(2)}" if m else first
+    first = re.sub(r"\([^)]*\)", "", first)  # "c++.exe (Rev7, Built by MSYS2 project) 16.2.0": the Rev7 is not the version
+    m = re.search(r"(Apple clang|clang|GCC|gcc|g\+\+|c\+\+)[^\d]*(\d+\.\d+(?:\.\d+)?)", first)
+    return f"{m.group(1).replace('g++', 'gcc').replace('c++', 'gcc').replace('GCC', 'gcc')} {m.group(2)}" if m else first
 
 
 def build_flags(build):
@@ -130,8 +136,8 @@ def build(args, name, flags, with_python):
 
 
 def run_benchmark(build_dir, raw_json, repetitions, min_time):
-    exe = build_dir / "bench" / "events"
-    base = [exe, f"--benchmark_repetitions={repetitions}", "--benchmark_report_aggregates_only=true",
+    exe = build_dir / "bench" / f"events{EXE}"
+    base =[exe, f"--benchmark_repetitions={repetitions}", "--benchmark_report_aggregates_only=true",
             f"--benchmark_out={raw_json}", "--benchmark_out_format=json"]
     # older Google Benchmark versions do not know the "s" suffix or the random interleaving
     for extra in (["--benchmark_enable_random_interleaving=true", f"--benchmark_min_time={min_time}s"],
@@ -322,7 +328,7 @@ def main():
     if not args.skip_bench:
         print("\nBenchmarks are timing measurements: do not run anything else on this machine until they finish.")
         for kind, bdir in (("default", default_build), ("native", native_build)):
-            if kind == "native" and (args.no_native or not (bdir / "bench" / "events").exists()):
+            if kind == "native" and (args.no_native or not (bdir / "bench" / f"events{EXE}").exists()):
                 (DATA / "bench_native.json").unlink(missing_ok=True)
                 continue
             say(f"running bench/events, {kind} build, {args.repetitions} repetitions (a few minutes)")

@@ -20,3 +20,12 @@ foreach(target random sensor events)
     target_compile_definitions(${target} PRIVATE HAVE_LIBPFM)
   endif()
 endforeach()
+
+if(WIN32)
+  # Windows has no rpath: libsipm.dll must sit next to each benchmark executable.
+  foreach(t random sensor events)
+    add_custom_command(TARGET ${t} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:sipm> $<TARGET_FILE_DIR:${t}>
+      VERBATIM)
+  endforeach()
+endif()

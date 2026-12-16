@@ -26,6 +26,14 @@
 #include <cstdlib>
 #include <vector>
 
+#ifdef _WIN32
+// MinGW has no aligned_alloc, and memory from _aligned_malloc must be released
+// with _aligned_free. Only this file allocates, so remap the two calls it uses.
+#include <malloc.h>
+#define aligned_alloc(alignment, size) _aligned_malloc((size), (alignment))
+#define free(ptr) _aligned_free(ptr)
+#endif
+
 // ============================================================================
 // Shared fixture — seeded with a fixed value for reproducibility.
 // The warm-up loop ensures the ring buffer is hot before any timed iteration.
