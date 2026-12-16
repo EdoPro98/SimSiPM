@@ -49,6 +49,10 @@ if platform.system() == "Darwin":
     # On MacOS
     extra_compile_args.append("-fno-aligned-allocation")
 
+# Custom compile flags for Windows (MinGW-w64): strict -std=c++17 hides M_PI
+if platform.system() == "Windows":
+    extra_compile_args.append("-D_USE_MATH_DEFINES")
+
 # Get files
 sources = []
 sources.extend(glob("src/*.cpp"))
