@@ -180,7 +180,7 @@ To run the tests configure with `-DSIPM_ENABLE_TEST=ON` and run `ctest --test-di
 ```sh
 pip install SiPM
 ```
-Precompiled wheels are published for Linux x86-64 (glibc and musl) and macOS Intel, for Python 3.6 to 3.13. On any other platform (Windows, Apple Silicon, Linux ARM) `pip` downloads the source distribution and compiles it, which needs the compiler of the [requirements](#requirements) and follows the instructions of the next section. The wheels are built with AVX2, so they need a CPU with AVX2 (any x86-64 CPU since 2013).
+Precompiled wheels are published for Linux x86-64 (glibc and musl) and macOS Intel, for Python 3.6 to 3.13, and from the release that follows 2.1.0 also for Windows x86-64 (Python 3.8 to 3.13, the Python of python.org or the Microsoft Store). The Windows wheel is self-contained: no compiler, Visual Studio or MinGW is needed to install and run it. On any other platform (Apple Silicon, Linux ARM, older releases on Windows) `pip` downloads the source distribution and compiles it, which needs the compiler of the [requirements](#requirements) and follows the instructions of the next section. The wheels are built with AVX2, so they need a CPU with AVX2 (any x86-64 CPU since 2013).
 
 ### Python from source with pip or setup.py
 ```sh
@@ -198,7 +198,7 @@ python setup.py build_ext --inplace      # creates SiPM.cpython-*.so (SiPM.*.pyd
 Calling `setup.py install` is deprecated by setuptools: use `pip install .`.
 
 - `setup.py` compiles with `-O3 -ffast-math -mavx2 -mfma`, so it targets x86-64 CPUs with AVX2. On ARM (Apple Silicon, Linux aarch64) build the module with CMake and `-DSIPM_BUILD_PYTHON=ON` (see above).
-- **Windows**: use the Python of MSYS2 (`mingw-w64-ucrt-x86_64-python`, from the UCRT64 terminal). The Python from python.org is built with Visual Studio and cannot load a module compiled with MinGW. `pip` of MSYS2 refuses to install in the system Python, hence the virtual environment above.
+- **Windows**: `setup.py` always compiles with MinGW-w64, never with Visual Studio, so install MinGW-w64 as described in the [requirements](#requirements) and make sure `g++` is found (`C:\msys64\ucrt64\bin` first in `PATH`). It works with the Python of python.org / Microsoft Store (the module then does not need the MinGW DLLs) and with the Python of MSYS2 (`mingw-w64-ucrt-x86_64-python`, run from the UCRT64 terminal). `pip` of MSYS2 refuses to install in the system Python, hence the virtual environment above.
 
 Check the installation with:
 ```python

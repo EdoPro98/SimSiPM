@@ -6,7 +6,7 @@
 #      Author:  Edoardo Proserpio
 #
 ####################################################################
-from setuptools import setup
+from setuptools import Extension, setup
 from glob import glob
 from pybind11.setup_helpers import (
     Pybind11Extension,
@@ -16,6 +16,7 @@ from pybind11.setup_helpers import (
 )
 import os
 import platform
+import sysconfig
 
 # Get description from README.md
 with open("README.md", encoding="utf-8") as f:
@@ -49,9 +50,28 @@ if platform.system() == "Darwin":
     # On MacOS
     extra_compile_args.append("-fno-aligned-allocation")
 
-# Custom compile flags for Windows (MinGW-w64): strict -std=c++17 hides M_PI
+extra_link_args = []
+setup_options = {}
+mingw_for_msvc_python = False
+
+# Windows is built with MinGW-w64, never with MSVC
 if platform.system() == "Windows":
+    # strict -std=c++17 hides M_PI
     extra_compile_args.append("-D_USE_MATH_DEFINES")
+    # Link the GCC runtime into the module, so that it runs without the MinGW DLLs
+    # (libstdc++, libgcc, libwinpthread) next to it or in PATH
+    extra_link_args += [
+        "-static-libgcc",
+        "-static-libstdc++",
+        "-Wl,-Bstatic,--whole-archive",
+        "-lwinpthread",
+        "-Wl,--no-whole-archive,-Bdynamic",
+    ]
+    # The Python from python.org builds with MSVC by default: use MinGW-w64 instead
+    # (the MSYS2 Python already does)
+    if sysconfig.get_platform().startswith("win"):
+        setup_options["build_ext"] = {"compiler": "mingw32"}
+        mingw_for_msvc_python = True
 
 # Get files
 sources = []
@@ -75,19 +95,33 @@ class get_pybind_include(object):
         return pybind11.get_include(self.user)
 
 
-ext_modules = [
-    Pybind11Extension(
-        "SiPM",
-        sources=sorted(sources),
-        include_dirs=[
-            include_dirs,
-            get_pybind_include(),
-            get_pybind_include(user=True),
-        ],
-        extra_compile_args=extra_compile_args,
-        language="c++",
-    ),
-]
+if mingw_for_msvc_python:
+    # Pybind11Extension would add the MSVC flags (/std:c++latest, /EHsc, /bigobj) for this Python
+    ext_modules = [
+        Extension(
+            "SiPM",
+            sources=sorted(sources),
+            include_dirs=include_dirs + [get_pybind_include(), get_pybind_include(user=True)],
+            extra_compile_args=["-std=c++17", "-fvisibility=hidden"] + extra_compile_args,
+            extra_link_args=extra_link_args,
+            language="c++",
+        ),
+    ]
+else:
+    ext_modules = [
+        Pybind11Extension(
+            "SiPM",
+            sources=sorted(sources),
+            include_dirs=[
+                include_dirs,
+                get_pybind_include(),
+                get_pybind_include(user=True),
+            ],
+            extra_compile_args=extra_compile_args,
+            extra_link_args=extra_link_args,
+            language="c++",
+        ),
+    ]
 
 
 setup(
@@ -104,6 +138,7 @@ setup(
     ext_modules=ext_modules,
     include_dirs=include_dirs,
     cmdclass={"build_ext": build_ext},
+    options=setup_options,
     zip_safe=False,
     license="MIT",
     classifiers=[

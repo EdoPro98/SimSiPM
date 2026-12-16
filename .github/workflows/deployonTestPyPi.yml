@@ -17,17 +17,39 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-13]
+        os: [ubuntu-latest, macos-13, windows-latest]
 
     steps:
       - uses: actions/checkout@v4
+
+      # Windows wheels are compiled with MinGW-w64 (see setup.py), not with MSVC. The GCC runtime is
+      # linked into the module, so users need neither a compiler nor the MinGW DLLs.
+      - name: Install MinGW-w64 (Windows)
+        if: runner.os == 'Windows'
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Put MinGW-w64 first in PATH (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Build wheels
         run: pipx run cibuildwheel==2.23.0
         env:
           CIBW_BUILD: cp3*
-          CIBW_BEFORE_BUILD: pipx install pybind11
+          CIBW_BEFORE_BUILD_LINUX: pipx install pybind11
+          CIBW_BEFORE_BUILD_MACOS: pipx install pybind11
           CIBW_SKIP: "*-manylinux_i686 *-musllinux_i686"
+          CIBW_ARCHS_WINDOWS: AMD64
+          # The wheel must import with nothing but Python installed
+          CIBW_TEST_COMMAND_WINDOWS: >-
+            python -c "import SiPM; s = SiPM.SiPMSensor(); s.addPhoton(10.0); s.runEvent(); print(SiPM.__version__)"
 
       - uses: actions/upload-artifact@v4
         with:
