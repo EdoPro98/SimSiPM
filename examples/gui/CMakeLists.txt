@@ -103,3 +103,13 @@ target_compile_definitions(sipm_gui PRIVATE
   SIPM_GUI_SPECTRA_DIR="${SIPM_GUI_SPECTRA_DIR}"
 )
 target_link_libraries(sipm_gui PRIVATE sipm sipm_gui_deps nlohmann_json::nlohmann_json ZLIB::ZLIB Threads::Threads)
+
+if(WIN32)
+  # Windows has no rpath: libsipm.dll must sit next to the executables.
+  # sipm_gui_spectra is also run at build time to precompute the spectra.
+  foreach(t sipm_gui_spectra sipm_gui)
+    add_custom_command(TARGET ${t} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:sipm> $<TARGET_FILE_DIR:${t}>
+      VERBATIM)
+  endforeach()
+endif()
