@@ -35,15 +35,27 @@ for l in open("include/SiPM.h").readlines():
         __version__ = l.split()[-1].strip('"')
         break
 
+
+
+def target_is_x86():
+    """True if the module is built for an x86 CPU (the AVX2 flags do not exist on ARM)."""
+    archflags = os.environ.get("ARCHFLAGS", "")  # macOS: set when targeting a specific arch
+    if "-arch" in archflags:
+        return "x86_64" in archflags
+    return platform.machine().lower() in ("x86_64", "amd64", "i386", "i686", "x86")
+
+
 # Optimize for modern CPUs
 extra_compile_args = [
     "-DNDEBUG",
     "-O3",
     "-ffast-math",
     "-funsafe-math-optimizations",
-    "-mfma",
-    "-mavx2",
 ]
+if target_is_x86():
+    # AVX2 + FMA implementations of the random number generator and of the signal
+    # (ARM builds use the portable scalar code)
+    extra_compile_args += ["-mfma", "-mavx2"]
 
 # Custom compile flags for Mac-OS
 if platform.system() == "Darwin":

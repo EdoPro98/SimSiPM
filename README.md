@@ -180,7 +180,7 @@ To run the tests configure with `-DSIPM_ENABLE_TEST=ON` and run `ctest --test-di
 ```sh
 pip install SiPM
 ```
-Precompiled wheels are published for Linux x86-64 (glibc and musl) and macOS Intel, for Python 3.6 to 3.13, and from the release that follows 2.1.0 also for Windows x86-64 (Python 3.8 to 3.13, the Python of python.org or the Microsoft Store). The Windows wheel is self-contained: no compiler, Visual Studio or MinGW is needed to install and run it. On any other platform (Apple Silicon, Linux ARM, older releases on Windows) `pip` downloads the source distribution and compiles it, which needs the compiler of the [requirements](#requirements) and follows the instructions of the next section. The wheels are built with AVX2, so they need a CPU with AVX2 (any x86-64 CPU since 2013).
+Precompiled wheels are published for Linux (x86-64 and ARM64, glibc and musl), macOS (Intel and Apple Silicon) and, from the release that follows 2.1.0, Windows x86-64 (the Python of python.org or the Microsoft Store). From that release the supported Python versions are 3.9 to 3.14; releases up to 2.1.0 have wheels for Linux x86-64 and macOS Intel with Python 3.6 to 3.13. The Windows wheel is self-contained: no compiler, Visual Studio or MinGW is needed to install and run it. On any other platform (Windows ARM64, older releases on Apple Silicon, Linux ARM and Windows) `pip` downloads the source distribution and compiles it, which needs the compiler of the [requirements](#requirements) and follows the instructions of the next section. The x86-64 wheels are built with AVX2, so they need a CPU with AVX2 (any x86-64 CPU since 2013); the ARM wheels use the portable scalar code.
 
 ### Python from source with pip or setup.py
 ```sh
@@ -197,7 +197,7 @@ python setup.py build_ext --inplace      # creates SiPM.cpython-*.so (SiPM.*.pyd
 ```
 Calling `setup.py install` is deprecated by setuptools: use `pip install .`.
 
-- `setup.py` compiles with `-O3 -ffast-math -mavx2 -mfma`, so it targets x86-64 CPUs with AVX2. On ARM (Apple Silicon, Linux aarch64) build the module with CMake and `-DSIPM_BUILD_PYTHON=ON` (see above).
+- `setup.py` compiles with `-O3 -ffast-math`, plus `-mavx2 -mfma` on x86-64 (so those builds need a CPU with AVX2). On ARM (Apple Silicon, Linux aarch64) it builds the portable scalar code, and CMake with `-DSIPM_BUILD_PYTHON=ON` and `-march=native` can be used instead (see above).
 - **Windows**: `setup.py` always compiles with MinGW-w64, never with Visual Studio, so install MinGW-w64 as described in the [requirements](#requirements) and make sure `g++` is found (`C:\msys64\ucrt64\bin` first in `PATH`). It works with the Python of python.org / Microsoft Store (the module then does not need the MinGW DLLs) and with the Python of MSYS2 (`mingw-w64-ucrt-x86_64-python`, run from the UCRT64 terminal). `pip` of MSYS2 refuses to install in the system Python, hence the virtual environment above.
 
 Check the installation with:

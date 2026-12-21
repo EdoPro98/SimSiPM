@@ -10,6 +10,9 @@ on:
     types:
       - published
 
+permissions:
+  contents: read
+
 jobs:
   build_wheels:
     name: Build wheels for ${{ matrix.os }}
@@ -17,10 +20,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-13, windows-latest]
+        include:
+          - os: ubuntu-latest        # Linux x86-64 (manylinux and musllinux)
+          - os: ubuntu-24.04-arm     # Linux ARM64 (manylinux and musllinux)
+          - os: macos-15-intel       # macOS Intel
+          - os: macos-latest         # macOS Apple Silicon
+          - os: windows-latest       # Windows x86-64
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Windows wheels are compiled with MinGW-w64 (see setup.py), not with MSVC. The GCC runtime is
       # linked into the module, so users need neither a compiler nor the MinGW DLLs.
@@ -40,18 +48,22 @@ jobs:
           "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Build wheels
-        run: pipx run cibuildwheel==2.23.0
+        run: pipx run cibuildwheel==4.4.0
         env:
           CIBW_BUILD: cp3*
           CIBW_BEFORE_BUILD_LINUX: pipx install pybind11
           CIBW_BEFORE_BUILD_MACOS: pipx install pybind11
-          CIBW_SKIP: "*-manylinux_i686 *-musllinux_i686"
+          # no 32-bit Linux and no free-threaded builds (cp313t, cp314t)
+          CIBW_SKIP: "*-manylinux_i686 *-musllinux_i686 cp3??t-*"
           CIBW_ARCHS_WINDOWS: AMD64
-          # The wheel must import with nothing but Python installed
-          CIBW_TEST_COMMAND_WINDOWS: >-
+          # cibuildwheel 4 runs delvewheel by default; the module links its runtime statically,
+          # so there is nothing to bundle
+          CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: ""
+          # Smoke test of every wheel (Windows: it must import with nothing but Python installed)
+          CIBW_TEST_COMMAND: >-
             python -c "import SiPM; s = SiPM.SiPMSensor(); s.addPhoton(10.0); s.runEvent(); print(SiPM.__version__)"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}
           path: ./wheelhouse/*.whl
@@ -60,12 +72,12 @@ jobs:
     name: Build source distribution
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build sdist
         run: pipx run build --sdist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cibw-sdist
           path: dist/*.tar.gz
@@ -80,7 +92,7 @@ jobs:
     # or, alternatively, upload to PyPI on every tag starting with 'v' (remove on: release above to use this)
     # if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           # unpacks all CIBW artifacts into dist/
           pattern: cibw-*
